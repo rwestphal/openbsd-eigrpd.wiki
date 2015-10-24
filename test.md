@@ -483,3 +483,93 @@ round-trip min/avg/max/std-dev = 10.818/10.818/10.818/0.000 ms
 </pre>
 
 ## Verification - Topology Changes
+
+<pre>
+$ eigrpctl show topology 10.0.1.0/24
+Network 10.0.1.0/24
+Autonomous System 1, Address Family ipv4
+DUAL State: Passive, Feasible Distance: 30720
+Routes:
+  Interface em4 - Neighbor 10.0.3.2
+    Distance: 261120, Reported Distance: 28160, route is Internal
+    Vector metric:
+      Minimum bandwidth is 10000 Kbit
+      Total delay is 200 microseconds
+      Reliability is 255/255
+      Load is 1/255
+      Minimum MTU is 1500
+      Hop count is 1
+
+  Interface em3 - Neighbor 10.0.2.1
+    Distance: 30720, Reported Distance: 28160, route is Internal
+    Vector metric:
+      Minimum bandwidth is 100000 Kbit
+      Total delay is 200 microseconds
+      Reliability is 255/255
+      Load is 1/255
+      Minimum MTU is 1500
+      Hop count is 1
+
+$ route -n show -inet | grep "10.0.1/24"
+10.0.1/24          10.0.2.1           UG         0        0     -    28 em3
+$ ifconfig em3 down
+$ eigrpctl show topology 10.0.1.0/24
+Network 10.0.1.0/24
+Autonomous System 1, Address Family ipv4
+DUAL State: Passive, Feasible Distance: 261120
+Routes:
+  Interface em4 - Neighbor 10.0.3.2
+    Distance: 261120, Reported Distance: 28160, route is Internal
+    Vector metric:
+      Minimum bandwidth is 10000 Kbit
+      Total delay is 200 microseconds
+      Reliability is 255/255
+      Load is 1/255
+      Minimum MTU is 1500
+      Hop count is 1
+
+$ route -n show -inet | grep "10.0.1/24"
+10.0.1/24          10.0.3.2           UG         0        0     -    28 em4
+</pre>
+
+<pre>
+# ifconfig em1 down
+# ifconfig em2 down
+$ eigrpctl show neighbor
+AF   AS    Address            Iface       Holdtime     Uptime
+ipv4 1     10.0.3.2           em4         15         01:04:10
+ipv6 1     fe80::c802:50ff:fe5d:0
+                              em4         15         01:04:11
+
+$ eigrpctl show topology
+  AF   AS    Destination        Nexthop         Interface    Distance
+S ipv4 1     10.0.1.0/24        10.0.3.2        em4          261120/28160
+S ipv4 1     10.0.2.0/24        10.0.3.2        em4          263680/30720
+S ipv4 1     10.0.3.0/24        Connected       em4          258560/-
+S ipv4 1     10.0.4.0/24        10.0.3.2        em4          2172416/2169856
+S ipv4 1     10.0.5.0/24        10.0.3.2        em4          2174976/2172416
+S ipv4 1     10.0.6.0/24        10.0.3.2        em4          2174976/2172416
+S ipv4 1     10.0.7.0/24        10.0.3.2        em4          261120/28160
+S ipv4 1     10.0.8.0/24        10.0.3.2        em4          2174976/2172416
+S ipv4 1     172.16.100.0/24    Connected       redistribute 28160/-
+S ipv4 1     192.168.0.0/22     Connected       summary      28160/-
+S ipv4 1     192.168.1.0/24     Connected       em7          28160/-
+F ipv4 1     192.168.1.0/24     Connected       em6          28160/-
+S ipv6 1     5000::/64          fe80::c802:50ff:fe5d:0
+                                                em4          30720/28160
+S ipv6 1     6000::/64          fe80::c802:50ff:fe5d:0
+                                                em4          2174976/2172416
+
+$ eigrpctl show fib eigrp
+flags: * = valid, D = EIGRP, C = Connected, S = Static
+Flags  Prio Destination          Nexthop          
+*D       28 10.0.1.0/24          10.0.3.2
+*D       28 10.0.2.0/24          10.0.3.2
+*D       28 10.0.4.0/24          10.0.3.2
+*D       28 10.0.5.0/24          10.0.3.2
+*D       28 10.0.6.0/24          10.0.3.2
+*D       28 10.0.7.0/24          10.0.3.2
+*D EX    52 10.0.8.0/24          10.0.3.2
+*D       28 5000::/64            fe80::c802:50ff:fe5d:0%em4
+*D EX    52 6000::/64            fe80::c802:50ff:fe5d:0%em4
+</pre>
