@@ -13,9 +13,11 @@ In this topology ...
 #### OpenBSD
 The first step is to enable IPv4/v6 forwarding and set up the interfaces:
 <pre>
+# sysctl
 sysctl net.inet.ip.forwarding=1
 sysctl net.inet6.ip6.forwarding=1
 
+# inet
 ifconfig em1 10.0.5.9/24
 ifconfig em2 10.0.6.9/24
 ifconfig em3 10.0.2.9/24
@@ -24,6 +26,7 @@ ifconfig em5 172.16.1.9/24
 ifconfig em6 192.168.1.1/24
 ifconfig em7 192.168.1.2/24
 
+#inet6 (add link-local addresses only)
 ifconfig em1 inet6 enable
 ifconfig em2 inet6 enable
 ifconfig em3 inet6 enable
