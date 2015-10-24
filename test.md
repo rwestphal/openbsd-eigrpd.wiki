@@ -26,7 +26,7 @@ ifconfig em5 172.16.1.9/24
 ifconfig em6 192.168.1.1/24
 ifconfig em7 192.168.1.2/24
 
-#inet6 (add link-local addresses only)
+# inet6 (add link-local addresses only)
 ifconfig em1 inet6 enable
 ifconfig em2 inet6 enable
 ifconfig em3 inet6 enable
@@ -82,3 +82,42 @@ address-family ipv6 {
         }
 }
 </pre>
+
+#### Cisco routers
+R1:
+<pre>
+interface FastEthernet0/0
+ ip address 172.16.1.1 255.255.255.0
+ !
+!
+</pre>
+
+R2:
+<pre>
+interface FastEthernet0/0
+ ip address 172.16.1.1 255.255.255.0
+ !
+!
+</pre>
+
+R3:
+<pre>
+interface FastEthernet0/0
+ ip address 172.16.1.1 255.255.255.0
+ !
+!
+</pre>
+
+R4:
+<pre>
+interface FastEthernet0/0
+ ip address 172.16.1.1 255.255.255.0
+ !
+!
+</pre>
+
+## Verification - Control Plane
+
+## Verification - Data Plane
+
+## Topology Changes
