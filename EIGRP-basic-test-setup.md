@@ -4,7 +4,7 @@ eigrpd(8) and eigrpctl(8) are available in the latest OpenBSD snapshots.
 
 ## Topology
 
-In this topology we have an EIGRP domain with four routers and a dummy OSPF domain used only to show the redistribution capabilities of eigrpd(8). All EIGRP routers are enabled for both IPv4 and IPv6, although only R2 and R3 are advertising IPv6 networks. R3 is redistributing the connected networks attached to the f1/1 interface and the OpenBSD router is creating a /22 summary for the 192.168.1/24 and 192.168.2/24 networks. This is a rather silly network but the goal here is to test some advanced capabilities of eigrpd(8) using the smaller number of routers as possible.
+In this topology we have an EIGRP domain with four routers and a dummy OSPF domain used only to show the redistribution capabilities of eigrpd(8). All EIGRP routers are enabled for both IPv4 and IPv6, although only R2 and R3 are advertising IPv6 networks. R3 is redistributing the connected networks attached to the f1/1 interface and the OpenBSD router is creating a /22 summary for the 192.168.1/24 and 192.168.2/24 networks. This is a rather silly network but the goal here is to test some advanced features of eigrpd(8) using the smaller number of routers as possible.
 
 ![](http://www.inf.ufrgs.br/~rwestphal/files/eigrp.png)
 
