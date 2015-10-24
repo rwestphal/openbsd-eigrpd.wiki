@@ -179,6 +179,12 @@ interface FastEthernet1/0
  ipv6 eigrp 1
  !
 !         
+interface FastEthernet1/1
+ ip address 10.0.8.3 255.255.255.0
+ ipv6 address 6000::3/64
+ ipv6 enable
+ !
+!
 interface Serial2/0
  ip address 10.0.4.3 255.255.255.0
  ipv6 enable
@@ -186,11 +192,15 @@ interface Serial2/0
  !
 !
 router eigrp 1
+ default-metric 100000 10 255 1 1500
  network 10.0.4.3 0.0.0.0
  network 10.0.5.3 0.0.0.0
  network 10.0.6.3 0.0.0.0
+ redistribute connected
 !
 ipv6 router eigrp 1
+ redistribute connected
+ default-metric 100000 10 255 1 1500
 !
 </pre>
 
@@ -250,7 +260,7 @@ ipv6 1     fe80::c802:50ff:fe5d:0
 </pre>
 
 <pre>
-$ eigrpctl show neighbor family inet
+$ eigrpctl show neighbor family ipv4
 AF   AS    Address            Iface       Holdtime     Uptime
 ipv4 1     10.0.5.3           em1         15         00:11:00
 ipv4 1     10.0.6.3           em2         15         00:10:57
@@ -272,12 +282,18 @@ S ipv4 1     10.0.5.0/24        Connected       em1          28160/-
 S ipv4 1     10.0.6.0/24        Connected       em2          28160/-
 S ipv4 1     10.0.7.0/24        10.0.2.1        em3          33280/30720
 F ipv4 1     10.0.7.0/24        10.0.3.2        em4          261120/28160
+S ipv4 1     10.0.8.0/24        10.0.6.3        em2          30720/28160
+F ipv4 1     10.0.8.0/24        10.0.5.3        em1          30720/28160
 S ipv4 1     172.16.100.0/24    Connected       redistribute 28160/-
 S ipv4 1     192.168.0.0/22     Connected       summary      28160/-
 S ipv4 1     192.168.1.0/24     Connected       em7          28160/-
 F ipv4 1     192.168.1.0/24     Connected       em6          28160/-
 S ipv6 1     5000::/64          fe80::c802:50ff:fe5d:0
                                                 em4          30720/28160
+S ipv6 1     6000::/64          fe80::c803:50ff:fe6d:1c
+                                                em2          30720/28160
+F ipv6 1     6000::/64          fe80::c803:50ff:fe6d:0
+                                                em1          30720/28160
 </pre>
 
 <pre>
@@ -300,6 +316,9 @@ S ipv4 1     10.0.6.0/24        Connected       em2          28160/-
   ipv4 1     10.0.6.0/24        10.0.3.2        em4          266240/33280
 S ipv4 1     10.0.7.0/24        10.0.2.1        em3          33280/30720
 F ipv4 1     10.0.7.0/24        10.0.3.2        em4          261120/28160
+S ipv4 1     10.0.8.0/24        10.0.6.3        em2          30720/28160
+F ipv4 1     10.0.8.0/24        10.0.5.3        em1          30720/28160
+  ipv4 1     10.0.8.0/24        10.0.3.2        em4          268800/35840
 S ipv4 1     172.16.100.0/24    Connected       redistribute 28160/-
   ipv4 1     172.16.100.0/24    10.0.3.2        em4          266240/33280
 S ipv4 1     192.168.0.0/22     Connected       summary      28160/-
@@ -310,11 +329,16 @@ S ipv6 1     5000::/64          fe80::c802:50ff:fe5d:0
                                                 em4          30720/28160
   ipv6 1     5000::/64          fe80::c801:50ff:fe4e:0
                                                 em3          33280/30720
+S ipv6 1     6000::/64          fe80::c803:50ff:fe6d:1c
+                                                em2          30720/28160
+F ipv6 1     6000::/64          fe80::c803:50ff:fe6d:0
+                                                em1          30720/28160
+  ipv6 1     6000::/64          fe80::c802:50ff:fe5d:0
+                                                em4          40960/38400
 </pre>
 
-
 <pre>
-eigrpctl show topology 10.0.7.0/24
+$ eigrpctl show topology 10.0.7.0/24
 Network 10.0.7.0/24
 Autonomous System 1, Address Family ipv4
 DUAL State: Passive, Feasible Distance: 33280
@@ -377,74 +401,70 @@ Routes:
       Hop count is 1
 </pre>
 
-## Verification - Data Plane
-
 <pre>
-$ eigrpctl show fib family inet
+$ eigrpctl show topology 6000::/64   
+Network 6000::/64
+Autonomous System 1, Address Family ipv6
+DUAL State: Passive, Feasible Distance: 30720
+Routes:
+  Interface em2 - Neighbor fe80::c803:50ff:fe6d:1c
+    Distance: 30720, Reported Distance: 28160, route is External
+    Vector metric:
+      Minimum bandwidth is 100000 Kbit
+      Total delay is 200 microseconds
+      Reliability is 255/255
+      Load is 1/255
+      Minimum MTU is 1500
+      Hop count is 1
+    External data:
+      Originating router is 10.0.6.3
+      AS number of route is 0
+      External protocol is Connected
+      External metric is 0
+      Administrator tag is 0
+
+  Interface em1 - Neighbor fe80::c803:50ff:fe6d:0
+    Distance: 30720, Reported Distance: 28160, route is External
+    Vector metric:
+      Minimum bandwidth is 100000 Kbit
+      Total delay is 200 microseconds
+      Reliability is 255/255
+      Load is 1/255
+      Minimum MTU is 1500
+      Hop count is 1
+    External data:
+      Originating router is 10.0.6.3
+      AS number of route is 0
+      External protocol is Connected
+      External metric is 0
+      Administrator tag is 0
+</pre>
+
+## Verification - Data Plane
+<pre>
+$ eigrpctl show fib family ipv4 eigrp
 flags: * = valid, D = EIGRP, C = Connected, S = Static
 Flags  Prio Destination          Nexthop          
-*S        8 0.0.0.0/0            192.168.1.1
 *D       28 10.0.1.0/24          10.0.2.1
-*         4 10.0.2.0/24          10.0.2.9
-*         4 10.0.3.0/24          10.0.3.9
 *D       28 10.0.4.0/24          10.0.5.3
 *D       28 10.0.4.0/24          10.0.2.1
-*         4 10.0.5.0/24          10.0.5.9
-*         4 10.0.6.0/24          10.0.6.9
 *D       28 10.0.7.0/24          10.0.2.1
-*C        0 127.0.0.0/8          link#0
-*S        8 127.0.0.0/8          127.0.0.1
-*         1 127.0.0.1/32         127.0.0.1
-*         4 172.16.1.0/24        172.16.1.9
-*        32 172.16.1.0/24        172.16.1.9
-*        32 172.16.100.0/24      172.16.1.4
-*         4 192.168.1.0/24       192.168.1.104
-*         4 192.168.1.0/24       192.168.1.2
-*         4 192.168.1.0/24       192.168.1.1
-*S        8 224.0.0.0/4          127.0.0.1
+*D EX    52 10.0.8.0/24          10.0.6.3
+*D EX    52 10.0.8.0/24          10.0.5.3
 </pre>
 
 <pre>
-$ eigrpctl show fib family inet6
+$ eigrpctl show fib family ipv6 eigrp
 flags: * = valid, D = EIGRP, C = Connected, S = Static
 Flags  Prio Destination          Nexthop          
-*S        8 ::/96                ::1
-*S        8 ::/104               ::1
-*C        0 ::1/128              link#0
-*         1 ::1/128              ::1
-*S        8 ::127.0.0.0/104      ::1
-*S        8 ::224.0.0.0/100      ::1
-*S        8 ::255.0.0.0/104      ::1
-*S        8 ::ffff:0.0.0.0/96    ::1
-*S        8 2002::/24            ::1
-*S        8 2002:7f00::/24       ::1
-*S        8 2002:e000::/20       ::1
-*S        8 2002:ff00::/24       ::1
 *D       28 5000::/64            fe80::c802:50ff:fe5d:0%em4
 *D       28 5000::/64            fe80::c801:50ff:fe4e:0%em3
-*S        8 fe80::/10            ::1
-*         4 fe80::%em1/64        fe80::a00:27ff:fe06:47c%em1
-*         4 fe80::%em2/64        fe80::a00:27ff:fe82:88b5%em2
-*         4 fe80::%em3/64        fe80::a00:27ff:fefd:e3ff%em3
-*         4 fe80::%em4/64        fe80::a00:27ff:fe4b:7d79%em4
-*         1 fe80::1%lo0/128      fe80::1%lo0
-*S        8 fec0::/10            ::1
-*S        8 ff01::/16            ::1
-*         4 ff01::%em1/32        fe80::a00:27ff:fe06:47c%em1
-*         4 ff01::%em2/32        fe80::a00:27ff:fe82:88b5%em2
-*         4 ff01::%em3/32        fe80::a00:27ff:fefd:e3ff%em3
-*         4 ff01::%em4/32        fe80::a00:27ff:fe4b:7d79%em4
-*         4 ff01::%lo0/32        ::1
-*S        8 ff02::/16            ::1
-*         4 ff02::%em1/32        fe80::a00:27ff:fe06:47c%em1
-*         4 ff02::%em2/32        fe80::a00:27ff:fe82:88b5%em2
-*         4 ff02::%em3/32        fe80::a00:27ff:fefd:e3ff%em3
-*         4 ff02::%em4/32        fe80::a00:27ff:fe4b:7d79%em4
-*         4 ff02::%lo0/32        ::1
+*D EX    52 6000::/64            fe80::c803:50ff:fe6d:1c%em2
+*D EX    52 6000::/64            fe80::c803:50ff:fe6d:0%em1
 </pre>
 
 <pre>
-# ping -c 1 10.0.7.2
+$ ping -c 1 10.0.7.2
 PING 10.0.7.2 (10.0.7.2): 56 data bytes
 64 bytes from 10.0.7.2: icmp_seq=0 ttl=254 time=10.596 ms
 --- 10.0.7.2 ping statistics ---
@@ -453,7 +473,7 @@ round-trip min/avg/max/std-dev = 10.596/10.596/10.596/0.000 ms
 </pre>
 
 <pre>
-# ping6 -c 1 5000::2
+$ ping6 -c 1 5000::2
 PING6(72=40+8+24 bytes) fe80::a00:27ff:fe4b:7d79%em4 --> 5000::2
 32 bytes from 5000::2, icmp_seq=0 hlim=64 time=10.818 ms
 
