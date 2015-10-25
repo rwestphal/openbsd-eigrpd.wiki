@@ -301,7 +301,7 @@ F ipv6 1     6000::/64          fe80::c803:50ff:fe6d:1c
                                                 em2          30720/28160
 </pre>
 
-The "all" keyword can be used to show all topology entries, even the ones that are not successors or feasible successors. Note: routes with an infinite metric are not stored in the topology table.
+The "all" keyword can be used to show all topology entries, including those that are neither successor nor feasible successors. Note: routes with an infinite metric are not stored in the topology table.
 <pre>
 $ eigrpctl show topology all
   AF   AS    Destination        Nexthop         Interface    Distance
