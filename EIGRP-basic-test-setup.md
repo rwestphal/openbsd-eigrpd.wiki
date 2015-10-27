@@ -484,10 +484,11 @@ flags: * = valid, D = EIGRP, C = Connected, S = Static
 Flags  Prio Destination          Nexthop          
 *D       28 10.0.1.0/24          10.0.2.1
 *D       28 10.0.4.0/24          10.0.5.3
-*D       28 10.0.4.0/24          10.0.2.1
+*D       28 10.0.4.0/24          10.0.6.3
 *D       28 10.0.7.0/24          10.0.2.1
-*D EX    52 10.0.8.0/24          10.0.6.3
 *D EX    52 10.0.8.0/24          10.0.5.3
+*D EX    52 10.0.8.0/24          10.0.6.3
+*D       12 192.168.0.0/22       127.0.0.1
 
 $ eigrpctl show fib family ipv6 eigrp
 flags: * = valid, D = EIGRP, C = Connected, S = Static
@@ -589,6 +590,7 @@ Flags  Prio Destination          Nexthop
 *D       28 10.0.6.0/24          10.0.3.2
 *D       28 10.0.7.0/24          10.0.3.2
 *D EX    52 10.0.8.0/24          10.0.3.2
+*D       12 192.168.0.0/22       127.0.0.1
 *D       28 5000::/64            fe80::c802:50ff:fe5d:0%em4
 *D EX    52 6000::/64            fe80::c802:50ff:fe5d:0%em4
 </pre>
